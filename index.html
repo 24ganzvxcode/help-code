@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>HelpCode Bot Beta</title>
+
+<style>
+body {
+  margin: 0;
+  background: #0a0a0a;
+  font-family: sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.container {
+  width: 360px;
+  height: 680px;
+  border: 3px solid red;
+  border-radius: 30px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  color: white;
+  box-shadow: 0 0 25px red;
+}
+
+.header {
+  border: 2px solid red;
+  border-radius: 20px;
+  padding: 15px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.chat {
+  flex: 1;
+  margin: 10px 0;
+  overflow-y: auto;
+}
+
+.msg {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  max-width: 80%;
+}
+
+.user {
+  margin-left: auto;
+  background: #222;
+}
+
+.bot {
+  margin-right: auto;
+  background: #140000;
+  color: #ff4d4d;
+}
+
+.typing {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.input-area {
+  display: flex;
+  gap: 5px;
+}
+
+input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 15px;
+  border: 2px solid red;
+  background: transparent;
+  color: white;
+}
+
+button {
+  width: 55px;
+  border-radius: 15px;
+  border: 2px solid red;
+  background: transparent;
+  color: red;
+  cursor: pointer;
+}
+
+button:hover {
+  background: red;
+  color: black;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    HelpCode Bot Beta Version🕊<br>
+    Bot Assisten Web Dev
+  </div>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="input-area">
+    <input id="input" placeholder="Masukkan Pesan..." onkeypress="enterSend(event)">
+    <button onclick="send()">➤</button>
+    <button onclick="voice()">🎙</button>
+  </div>
+
+</div>
+
+<script>
+let chat = document.getElementById("chat");
+
+// LOAD CHAT
+window.onload = () => {
+  let saved = localStorage.getItem("chat");
+  if (saved) {
+    chat.innerHTML = saved;
+  } else {
+    botMsg("Halo gan 😈, gue siap bantu lu jadi web dev!");
+  }
+}
+
+// SAVE CHAT
+function saveChat() {
+  localStorage.setItem("chat", chat.innerHTML);
+}
+
+// ADD MESSAGE
+function addMsg(text, type) {
+  let div = document.createElement("div");
+  div.className = "msg " + type;
+  div.innerText = text;
+  chat.appendChild(div);
+  div.scrollIntoView({behavior:"smooth"});
+  saveChat();
+}
+
+function botMsg(text){
+  addMsg(text,"bot");
+}
+
+// TYPING EFFECT
+function typing(callback){
+  let t = document.createElement("div");
+  t.className = "msg bot typing";
+  t.innerText = "AI sedang mengetik...";
+  chat.appendChild(t);
+  t.scrollIntoView();
+
+  setTimeout(()=>{
+    t.remove();
+    callback();
+  }, 800 + Math.random()*1200);
+}
+
+// SEND
+function send(){
+  let input = document.getElementById("input");
+  let text = input.value.trim();
+  if(!text) return;
+
+  addMsg(text,"user");
+  input.value="";
+
+  typing(()=>{
+    botMsg(generateReply(text));
+  });
+}
+
+// ENTER
+function enterSend(e){
+  if(e.key==="Enter") send();
+}
+
+// SMART REPLY
+function generateReply(msg){
+  msg = msg.toLowerCase();
+
+  let responses = {
+    start: ["HelpCode Disini,Ada Yang Bisa Dibantu Tuan?"],
+    html: ["HTML itu struktur web 🧱", "Tanpa HTML, web gak ada 😭"],
+    css: ["CSS bikin web lu ganteng 😎", "Tanpa CSS, web jelek banget 😭"],
+    js: ["JS bikin web hidup ⚡", "Tanpa JS, web cuma diam doang"],
+    belajar: ["Pelan-pelan aja, yang penting konsisten 🔥"],
+    error: ["Error itu jalan menuju pro 😈", "Debugging = skill penting"],
+    ddos: ["Oke Broo, DDoS adalah serangan ke sebuah website atau server dengan cara membanjiri trafik dari banyak perangkat,jadi server atau web tersebut akan bingung dan down"],
+    pencipta: ["Penasaran yaa, saya diciptakan oleh seseorang dengan nama samaran yaitu 24ganzvxcode"]
+  };
+
+  for(let key in responses){
+    if(msg.includes(key)){
+      let arr = responses[key];
+      return arr[Math.floor(Math.random()*arr.length)];
+    }
+  }
+
+  let randomReply = [
+    "Saya Tidak Bisa Membantu Pesan Anda"
+  ];
+
+  return randomReply[Math.floor(Math.random()*randomReply.length)];
+}
+
+// VOICE INPUT
+function voice(){
+  let rec = new(window.SpeechRecognition || window.webkitSpeechRecognition)();
+  rec.lang = "id-ID";
+
+  rec.onresult = function(e){
+    let text = e.results[0][0].transcript;
+    document.getElementById("input").value = text;
+    send();
+  }
+
+  rec.start();
+}
+</script>
+
+</body>
+</html>
